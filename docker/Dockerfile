@@ -1,6 +1,8 @@
 FROM ghcr.io/toltec-dev/toolchain:latest
 
 COPY src /src
+COPY docker/entrypoint.sh /src/entrypoint.sh
+RUN chmod +x /src/entrypoint.sh
 WORKDIR /src
 
 RUN apt-get update && apt-get install -y \
@@ -10,10 +12,9 @@ RUN apt-get update && apt-get install -y \
     libssl-dev \
     pkg-config \
     gcc \
+    libevdev-dev \ 
+    pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-# Build the project
-RUN   gcc -Wall main.c -o app
-
 # Set the entrypoint to the built binary
-ENTRYPOINT ["/src/app"]
+CMD ["./entrypoint.sh"]

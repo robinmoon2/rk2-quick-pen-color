@@ -1,9 +1,10 @@
 services:
   app:
+    platform: linux/amd64
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: docker/Dockerfile
     command:
-      - ./app
+      - ./entrypoint.sh
     ports:
       - "8080:8080"
