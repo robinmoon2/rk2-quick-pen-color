@@ -8,3 +8,25 @@ services:
       - ./entrypoint.sh
     ports:
       - "8080:8080"
+  
+  debug:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ./:/project
+    working_dir: /project
+    entrypoint: ["bash", "docker/test_entrypoint.sh"]
+  
+  test:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ./:/project
+    working_dir: /project
+    command: >
+      sh -c "gcc -Wall -Isrc tests/main_test.c src/pen_handler.c -lcunit -o /tmp/run_tests
+      && /tmp/run_tests"

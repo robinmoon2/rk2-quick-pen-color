@@ -12,7 +12,8 @@ RUN apt-get update && apt-get install -y \
     libssl-dev \
     pkg-config \
     gcc \
-    libevdev-dev \ 
+    libevdev-dev \
+    libcunit1-dev \
     pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
