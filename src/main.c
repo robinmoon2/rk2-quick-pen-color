@@ -6,18 +6,6 @@ char *path_of_event = "/dev/input/event2"; // touch device
 int fd;
 struct input_event ev;
 
-void read_input_event() {
-    fd  = open(path_of_event, O_RDONLY|O_NONBLOCK);
-    if(fd < 0) {
-        perror("Failed to open device");
-        exit(1);
-    }
-    while(read(fd, &ev, sizeof(ev)) > 0) {
-        printf("type=%d code=%d value=%d\n", ev.type, ev.code, ev.value);
-    }
-}
-
-
 /* Name of an event code, or NULL if unknown. */
 static const char *event_code_name(uint16_t type, uint16_t code) {
     if (type == EV_SYN) {

@@ -1,23 +1,22 @@
 #include <CUnit/Basic.h>
 #include <CUnit/CUnit.h>
+#include "pen_handler.h"
 
-int add(int a, int b)
+void test_double_touch(void)
 {
-    return a + b;
+    CU_ASSERT(read_input("tests/double_tap.bin") == 1);
 }
 
-void test_add(void)
-{
-    CU_ASSERT(add(2, 3) == 5);
-    CU_ASSERT(add(-1, 1) == 0);
-    CU_ASSERT(add(-1, -1) == -2);
+void test_single_touch(void){
+    CU_ASSERT(read_input("tests/single_tap.bin") == 0);
 }
 
 int main()
 {
     CU_initialize_registry();
-    CU_pSuite suite = CU_add_suite("AddTestSuite", 0, 0);
-    CU_add_test(suite, "test of add()", test_add);
+    CU_pSuite suite = CU_add_suite("Test number of touch", 0, 0);
+    CU_add_test(suite, "test of double touch", test_double_touch);
+    CU_add_test(suite, "test of single touch", test_single_touch);
     CU_basic_run_tests();
     CU_cleanup_registry();
     return 0;
