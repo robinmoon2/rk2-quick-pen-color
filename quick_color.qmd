@@ -1,0 +1,16 @@
+AFFECT [[17298303916558156758]]
+    IMPORT net.asivery.XoviMessageBroker [[180923.180921]]
+    TRAVERSE [[254504370080162629]]
+        LOCATE AFTER ALL
+        INSERT {
+            XoviMessageBroker {
+                ~&5972374&~: quickColorBroker
+                listeningFor: ["switchColor"]
+                function onSignalReceived(signal, message) {
+                    ~&7842069035455457876&~.~&254522140932088040&~.~&214622605608&~ = Number(message);
+                    return "ok";
+                }
+            }
+        }
+    END TRAVERSE
+END AFFECT
