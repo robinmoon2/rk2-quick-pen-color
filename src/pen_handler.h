@@ -22,11 +22,21 @@ typedef struct {
     double time;
 } Touch;
 
+typedef struct {
+    Touch previous;
+    Touch current;
+    bool  new_touch;
+} TapDetector;
+
+#define TAP_DETECTOR_INIT { {0, 0, -1, 0}, {0, 0, -1, 0}, false }
+#define  MAX_DELTA 50
+
+bool detect_double_tap(TapDetector *d, const rm2_event *e);
+
 /* Read input events and use the validate_double_touch */
 int read_input(const char *bin_file);
 
 /* Validate double touch events */
 bool validate_double_touch(Touch *pos1, Touch *pos2);
 bool close_distance(Touch *pos1, Touch *pos2);
-#define  MAX_DELTA 50
 

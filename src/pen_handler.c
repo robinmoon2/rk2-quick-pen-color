@@ -19,49 +19,44 @@ bool close_distance(Touch *pos1, Touch *pos2){
     return dx * dx + dy * dy <= MAX_DELTA * MAX_DELTA;
 }
 
+bool detect_double_tap(TapDetector *d, const rm2_event *e) {
+    if (e->type == EV_ABS) {
+        if (e->code == ABS_MT_TRACKING_ID && e->value != -1) {
+            d->current.tracking_id = e->value;
+            d->current.time = e->sec + e->usec / 1e6;
+            d->new_touch = true;
+        } else if (e->code == ABS_MT_POSITION_X) {
+            d->current.x = e->value;
+        } else if (e->code == ABS_MT_POSITION_Y) {
+            d->current.y = e->value;
+        }
+        return false;
+    }
+    /* decide once per touch, when the update is complete */
+    if (e->type != EV_SYN || e->code != SYN_REPORT || !d->new_touch) {
+        return false;
+    }
+    d->new_touch = false;
+    if (validate_double_touch(&d->previous, &d->current)) {
+        d->previous.tracking_id = -1;
+        return true;
+    }
+    d->previous = d->current;
+    return false;
+}
+
 int read_input(const char *bin_file) {
     FILE *f = fopen(bin_file, "rb");
     if (f == NULL) {
         perror(bin_file);
-        return 0;
+        return -1;
     }
-    int event_count = 0;
+    int count = 0;
     rm2_event e;
-    Touch pos1 = {0, 0, -1};
-    Touch pos2 = {0, 0, -1};
-    // Check the events and their type
+    TapDetector detector = TAP_DETECTOR_INIT;
     while (fread(&e, sizeof(e), 1, f) == 1) {
-        if(e.type == EV_ABS && e.code == ABS_MT_TRACKING_ID && e.value != -1) {
-            if(pos1.tracking_id == -1) {
-                pos1.tracking_id = e.value;
-                pos1.time = e.sec + e.usec / 1e6;
-            } else if(pos2.tracking_id == -1) {
-                pos2.tracking_id = e.value;
-                pos2.time = e.sec + e.usec / 1e6;
-            }
-        }
-        else if(e.type == EV_ABS && e.code == ABS_MT_POSITION_X) {
-            if(pos1.tracking_id != -1 && pos2.tracking_id == -1) {
-                pos1.x = e.value;
-            } else if(pos2.tracking_id != -1) {
-                pos2.x = e.value;
-            }
-        }
-        else if(e.type == EV_ABS && e.code == ABS_MT_POSITION_Y) {
-            if(pos1.tracking_id != -1 && pos2.tracking_id == -1) {
-                pos1.y = e.value;
-            } else if(pos2.tracking_id != -1) {
-                pos2.y = e.value;
-            }
-        }
-        if(validate_double_touch(&pos1, &pos2)) {
-            printf("Double touch validated: pos1(%d, %d), pos2(%d, %d)\n", pos1.x, pos1.y, pos2.x, pos2.y);
-            // Reset positions after validation
-            pos1.tracking_id = -1;
-            pos2.tracking_id = -1;
-            event_count++;
-        }
+        if (detect_double_tap(&detector, &e)) count++;
     }
     fclose(f);
-    return event_count;
+    return count;
 }
